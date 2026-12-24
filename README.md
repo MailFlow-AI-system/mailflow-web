@@ -39,8 +39,9 @@ both headers are always dropped, and `x-real-ip` is never forwarded.
 `MAILFLOW_PROXY_SECRET` is a Worker secret (dashboard or `wrangler secret`), never a `VITE_*`
 value or a `wrangler.jsonc` var. It must have the same value in the Web Worker and the Core API
 (Railway) of each environment. Generate it with `openssl rand -base64 48`. Without it, the Worker
-sends neither header. Residual risk: a direct call to the Railway origin with a forged
-`CF-Connecting-IP` only bypasses per-IP rate limiting, not authentication.
+sends neither header; if the values differ, Core ignores the forwarded IP. In both cases all users
+share the Worker's Cloudflare IP again. See "Client IP for rate limiting" in the Core README for the
+residual risk of direct calls to the Railway origin.
 
 ## Message reader
 

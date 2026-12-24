@@ -19,6 +19,8 @@ export async function readAuthSession(
       ...(request ? clientIpHeaders(request, readProxySecret()) : {}),
     },
     cache: 'no-store',
+    // A followed redirect would carry the cookie and proxy secret to another origin.
+    redirect: 'manual',
   })
 
   if (!response.ok) {

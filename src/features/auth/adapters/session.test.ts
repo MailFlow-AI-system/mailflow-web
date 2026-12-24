@@ -17,6 +17,7 @@ describe('readAuthSession', () => {
     expect(fetcher).toHaveBeenCalledWith('http://localhost:8080/api/auth/get-session', {
       headers: { Cookie: 'better-auth.session_token=abc' },
       cache: 'no-store',
+      redirect: 'manual',
     })
   })
 
@@ -34,6 +35,7 @@ describe('readAuthSession', () => {
         Cookie: 'better-auth.session_token=abc; __Secure-better-auth.session_data=cache',
       },
       cache: 'no-store',
+      redirect: 'manual',
     })
   })
 
@@ -59,6 +61,18 @@ describe('readAuthSession', () => {
     await expect(
       readAuthSession('http://localhost:8080', 'better-auth.session_token=1', fetcher),
     ).rejects.toThrow('Unable to verify the session')
+  })
+
+  it('rejects a redirect instead of following it with the cookie and proxy secret', async () => {
+    const fetcher = vi.fn<typeof fetch>(
+      async () =>
+        new Response(null, { status: 302, headers: { Location: 'https://other.example.test/' } }),
+    )
+    await expect(
+      readAuthSession('http://localhost:8080', 'better-auth.session_token=1', fetcher),
+    ).rejects.toThrow('Unable to verify the session')
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    expect(fetcher.mock.calls[0]?.[1]?.redirect).toBe('manual')
   })
 
   it('does not turn an API outage into a login redirect', async () => {
